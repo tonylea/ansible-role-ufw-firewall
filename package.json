@@ -1,6 +1,6 @@
 {
   "name": "ansible-role-ufw-firewall",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Blocks incoming traffic except rate-limited SSH from given networks",
   "private": true,
   "repository": {
