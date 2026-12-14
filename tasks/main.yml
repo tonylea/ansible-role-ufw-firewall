@@ -10,17 +10,29 @@
     state: present
 
 - name: Block incoming traffic by default
+  register: ufw_firewall_incoming_default
+  until: ufw_firewall_incoming_default is succeeded
+  retries: 3
+  delay: 5
   community.general.ufw:
     default: deny
     direction: incoming
 
 - name: Allow outgoing traffic by default
+  register: ufw_firewall_outgoing_default
+  until: ufw_firewall_outgoing_default is succeeded
+  retries: 3
+  delay: 5
   community.general.ufw:
     default: allow
     direction: outgoing
 
 # Added before the firewall is enabled, so the current SSH session survives.
 - name: Allow SSH, rate-limited, from the given networks
+  register: ufw_firewall_ssh_rules
+  until: ufw_firewall_ssh_rules is succeeded
+  retries: 3
+  delay: 5
   community.general.ufw:
     rule: limit
     port: "22"
@@ -29,5 +41,9 @@
   loop: "{{ ufw_firewall_ssh_sources }}"
 
 - name: Enable the firewall
+  register: ufw_firewall_enabled
+  until: ufw_firewall_enabled is succeeded
+  retries: 3
+  delay: 5
   community.general.ufw:
     state: enabled
