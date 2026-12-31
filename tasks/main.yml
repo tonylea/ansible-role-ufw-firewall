@@ -4,46 +4,73 @@
     fail_msg: Set ufw_firewall_ssh_sources to the networks allowed to SSH in.
     quiet: true
 
+- name: Check whether the apt module can run in check mode
+  register: ufw_firewall_apt_module
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_python.executable }}"
+      - -c
+      - import apt
+
+- name: Refresh the package lists
+  when: not ansible_check_mode or ufw_firewall_apt_module.rc == 0
+  check_mode: false
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+
 - name: Install ufw
+  when: not ansible_check_mode or ufw_firewall_apt_module.rc == 0
   ansible.builtin.apt:
     name: ufw
     state: present
 
-- name: Block incoming traffic by default
-  register: ufw_firewall_incoming_default
-  until: ufw_firewall_incoming_default is succeeded
-  retries: 3
-  delay: 5
-  community.general.ufw:
-    default: deny
-    direction: incoming
+- name: Find the ufw binary
+  register: ufw_firewall_binary
+  ansible.builtin.stat:
+    path: /usr/sbin/ufw
 
-- name: Allow outgoing traffic by default
-  register: ufw_firewall_outgoing_default
-  until: ufw_firewall_outgoing_default is succeeded
-  retries: 3
-  delay: 5
-  community.general.ufw:
-    default: allow
-    direction: outgoing
+- name: Configure ufw once it is installed
+  when: not ansible_check_mode or ufw_firewall_binary.stat.exists
+  block:
+    - name: Block incoming traffic by default
+      register: ufw_firewall_incoming_default
+      until: ufw_firewall_incoming_default is succeeded
+      retries: 3
+      delay: 5
+      community.general.ufw:
+        default: deny
+        direction: incoming
 
-# Added before the firewall is enabled, so the current SSH session survives.
-- name: Allow SSH, rate-limited, from the given networks
-  register: ufw_firewall_ssh_rules
-  until: ufw_firewall_ssh_rules is succeeded
-  retries: 3
-  delay: 5
-  community.general.ufw:
-    rule: limit
-    port: "22"
-    proto: tcp
-    from_ip: "{{ item }}"
-  loop: "{{ ufw_firewall_ssh_sources }}"
+    - name: Allow outgoing traffic by default
+      register: ufw_firewall_outgoing_default
+      until: ufw_firewall_outgoing_default is succeeded
+      retries: 3
+      delay: 5
+      community.general.ufw:
+        default: allow
+        direction: outgoing
 
-- name: Enable the firewall
-  register: ufw_firewall_enabled
-  until: ufw_firewall_enabled is succeeded
-  retries: 3
-  delay: 5
-  community.general.ufw:
-    state: enabled
+    # Added before the firewall is enabled, so the current SSH session survives.
+    - name: Allow SSH, rate-limited, from the given networks
+      register: ufw_firewall_ssh_rules
+      until: ufw_firewall_ssh_rules is succeeded
+      retries: 3
+      delay: 5
+      community.general.ufw:
+        rule: limit
+        port: "22"
+        proto: tcp
+        from_ip: "{{ item }}"
+      loop: "{{ ufw_firewall_ssh_sources }}"
+
+    - name: Enable the firewall
+      register: ufw_firewall_enabled
+      until: ufw_firewall_enabled is succeeded
+      retries: 3
+      delay: 5
+      community.general.ufw:
+        state: enabled
