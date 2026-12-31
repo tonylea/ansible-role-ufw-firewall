@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.0.3](https://github.com/tonylea/ansible-role-ufw-firewall/compare/v1.0.2...v1.0.3) (2026-12-31)
+
+### Bug Fixes
+
+* stop a dry run skipping the package tasks when python3-apt is missing ([8169215](https://github.com/tonylea/ansible-role-ufw-firewall/commit/8169215cf3653546ac19e0af4957f8aeead7b78a))
+
 ## [1.0.2](https://github.com/tonylea/ansible-role-ufw-firewall/compare/v1.0.1...v1.0.2) (2026-12-31)
 
 ### Bug Fixes
