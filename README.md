@@ -38,6 +38,8 @@ The `community.general` collection, pinned in `requirements.yml`.
 ## Development
 
 Tests run with Molecule in a Debian trixie container running systemd.
+Before converging, they dry-run the role (`--check`) on the fresh container, as it would run on a freshly imaged host.
+The dry run refreshes apt's package lists, since a fresh host has none and check mode cannot find packages without them.
 They read the rules loaded in the kernel (`iptables -S`), check the firewall starts at boot, and check the role stops when given no SSH networks.
 
 ```sh
