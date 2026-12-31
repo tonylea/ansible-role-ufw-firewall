@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.0.2](https://github.com/tonylea/ansible-role-ufw-firewall/compare/v1.0.1...v1.0.2) (2026-12-31)
+
+### Bug Fixes
+
+* dry-run on a host that lacks python3-apt ([7461b3e](https://github.com/tonylea/ansible-role-ufw-firewall/commit/7461b3eea3d651972c350be69cb68426fca7ae86))
+* refresh the package lists in a dry run so a fresh host can find its packages ([fa8c4c7](https://github.com/tonylea/ansible-role-ufw-firewall/commit/fa8c4c76ced6b86f49ec3811e50749e0dea5e189))
+* refresh the package lists in real runs too, so a fresh host finds ufw ([bed8773](https://github.com/tonylea/ansible-role-ufw-firewall/commit/bed87739a88588abb5cb02ad806f4c536aa9b565))
+* skip the ufw tasks in a dry run until ufw is installed ([11235ed](https://github.com/tonylea/ansible-role-ufw-firewall/commit/11235edff10ab990652528e156cc9ca4b37ccfd4))
+
+### Documentation
+
+* say every run refreshes the package lists, not only a dry run ([f6b3fba](https://github.com/tonylea/ansible-role-ufw-firewall/commit/f6b3fba5ce5d6b5b705a5dcecdfb086f68f176ad))
+
 ## [1.0.1](https://github.com/tonylea/ansible-role-ufw-firewall/compare/v1.0.0...v1.0.1) (2026-12-14)
 
 ### Bug Fixes
