@@ -4,14 +4,30 @@
     fail_msg: Set ufw_firewall_ssh_sources to the networks allowed to SSH in.
     quiet: true
 
+- name: Check whether the apt module can run in check mode
+  register: ufw_firewall_apt_module
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_python.executable }}"
+      - -c
+      - import apt
+
 - name: Install ufw
-  register: ufw_firewall_install
+  when: not ansible_check_mode or ufw_firewall_apt_module.rc == 0
   ansible.builtin.apt:
     name: ufw
     state: present
 
+- name: Find the ufw binary
+  register: ufw_firewall_binary
+  ansible.builtin.stat:
+    path: /usr/sbin/ufw
+
 - name: Configure ufw once it is installed
-  when: not (ansible_check_mode and ufw_firewall_install is changed)
+  when: not ansible_check_mode or ufw_firewall_binary.stat.exists
   block:
     - name: Block incoming traffic by default
       register: ufw_firewall_incoming_default
